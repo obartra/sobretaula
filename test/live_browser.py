@@ -17,9 +17,20 @@ with sync_playwright() as pw:
  start()
  sockets[-1].send('{"error_code":401,"error_message":"Invalid API key"}')
  p.wait_for_function("!document.querySelector('#start').disabled",timeout=12000)
- assert 'Soniox rejected the key' in p.inner_text('#connectionProblem')
+ assert 'Soniox rejected the key' in p.get_by_role('alert').inner_text()
+ assert not p.locator('#providerForm').is_visible()
+ p.click('#pause')
+ p.click('#configure')
  assert p.locator('#providerKey').input_value()=='test-only'
  p.select_option('#region','eu')
+ p.click('#providerForm .primary')
+ start()
+ sockets[-1].send('{"error_code":402,"error_message":"Organization balance exhausted."}')
+ p.wait_for_function("!document.querySelector('#start').disabled",timeout=12000)
+ assert p.locator('#stage').is_visible()
+ assert 'Soniox 402' in p.get_by_role('alert').inner_text()
+ assert not p.locator('#dialog').is_visible()
+ p.click('#pause')
  start()
  import json
  def send(rows):
