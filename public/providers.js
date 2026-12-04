@@ -90,3 +90,16 @@ const previousPause=$('pause').onclick;
 $('pause').onclick=()=>practiceSession?stopPractice():previousPause();
 $('start').onclick=()=>runMode.value==='practice'?practice():beginLive();
 setupInfo();
+
+function openReadyView(){
+  stage('ready');
+  $('stageLabel').textContent=verified?'Connected to Soniox':'Soniox key configured';
+  $('captions').textContent='';
+}
+$('readyStart').onclick=async()=>{
+  if(active)return;
+  $('readyStart').disabled=true;
+  $('readyStart').textContent='Connecting…';
+  try{await beginLive()}finally{$('readyStart').disabled=false;$('readyStart').textContent='Start listening'}
+};
+if(key)openReadyView();

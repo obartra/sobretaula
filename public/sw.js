@@ -1,4 +1,4 @@
-const cache='sobretaula:'+self.registration.scope+':v7';
+const cache='sobretaula:'+self.registration.scope+':v8';
 const shell=['./','./index.html','./style.css','./app.js','./providers.js','./reading.js','./practice.mp3','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cache).then(store=>store.addAll(shell.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('fetch',event=>{
