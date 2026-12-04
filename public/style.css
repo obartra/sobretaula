@@ -12,3 +12,13 @@
 #stageLabel{top:8px}
 
 #install[hidden]{display:none}
+
+#pause{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:auto;min-height:44px;padding:8px 14px;border:1px solid #67636c;border-radius:22px;font-size:15px}
+#stageLabel{top:max(20px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left))}
+#stage.reading{padding-top:calc(58px + env(safe-area-inset-top));grid-template-rows:minmax(0,1fr) minmax(0,1.4fr) auto}
+#stage[data-view=ready]{justify-content:center;align-items:center;text-align:center}
+#readyPanel h1{font-size:clamp(34px,6vw,54px);color:#f9f6fc;margin:0}
+#readyPanel p{color:#c3bdc9;margin:6px 0 24px}
+#readyStart{background:#d7bcff;color:#21152f;border-radius:24px;padding:13px 25px;font-weight:650;font-size:17px}
+#stage[data-view=ready] #transport{margin:0}
+@media(orientation:landscape) and (max-height:520px){#stage.reading{grid-template-rows:minmax(0,1fr) minmax(0,2fr) auto;gap:4px}#stage{padding-inline:max(24px,env(safe-area-inset-left),env(safe-area-inset-right))}}
