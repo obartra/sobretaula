@@ -12,9 +12,15 @@ function setupInfo(){
   $('target').disabled=practice;
 }
 runMode.onchange=setupInfo;
-function settings(startAfter=false){
-  modal('<h2>Soniox settings</h2><form id="providerForm"><label for="providerKey">Soniox project API key</label><input id="providerKey" type="password" autocomplete="off"><small>Get your key from the <a href="https://console.soniox.com" target="_blank" rel="noopener">Soniox Console</a>. Live microphone sessions are metered.</small><label><input id="remember" type="checkbox" style="width:auto"> Remember key on this device</label><small>Saved keys can be read by scripts on this origin.</small><button type="button" id="forget">Forget key</button><button class="primary">'+(startAfter?'Start metered session':'Save settings')+'</button></form>');
+const endpoints={us:'stt-rt.soniox.com',eu:'stt-rt.eu.soniox.com',jp:'stt-rt.jp.soniox.com',in:'stt-rt.in.soniox.com'};
+let region=localStorage.getItem('soniox.projectRegion')||'us';
+if(!Object.hasOwn(endpoints,region))region='us';
+function settings(startAfter=false,problem=''){
+  modal('<h2>Soniox settings</h2><p id="connectionProblem" role="alert"></p><form id="providerForm"><label for="providerKey">Soniox project API key</label><input id="providerKey" type="password" autocomplete="off"><small>Get your key from the <a href="https://console.soniox.com" target="_blank" rel="noopener">Soniox Console</a>. TranscribeNext integration keys belong to a separate service.</small><label for="region">Soniox project region</label><select id="region"><option value="us">United States (default)</option><option value="eu">European Union</option><option value="jp">Japan</option><option value="in">India</option></select><label><input id="remember" type="checkbox" style="width:auto"> Remember key on this device</label><small>Saved keys can be read by scripts on this origin.</small><button type="button" id="forget">Forget key</button><button class="primary">'+(startAfter?'Start metered session':'Save settings')+'</button></form>');
   const input=$('providerKey'), remember=$('remember');
+  $('connectionProblem').textContent=problem;
+  $('connectionProblem').hidden=!problem;
+  $('region').value=region;
   input.value=key;
   input.required=startAfter;
   remember.checked=!!localStorage.getItem(keySlot);
@@ -25,6 +31,8 @@ function settings(startAfter=false){
   };
   $('providerForm').onsubmit=event=>{
     event.preventDefault();
+    region=$('region').value;
+    localStorage.setItem('soniox.projectRegion',region);
     key=input.value.trim();
     if(remember.checked && key)localStorage.setItem(keySlot,key);
     else localStorage.removeItem(keySlot);
