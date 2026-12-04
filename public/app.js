@@ -25,7 +25,23 @@ function wave(){const c=$('wave'),w=c.clientWidth,h=c.clientHeight;c.width=w*2;c
 new ResizeObserver(wave).observe($('wave'));
 function modal(html){$('dialogbody').innerHTML=html;$('dialog').showModal()}
 $('close').onclick=()=>$('dialog').close();
-let installPrompt;onbeforeinstallprompt=e=>{e.preventDefault();installPrompt=e};
+let installPrompt;
+const appDisplay=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+let installedThisVisit=false;
+function updateInstallButton(){
+  $('install').hidden=installedThisVisit||appDisplay.matches||navigator.standalone===true;
+}
+updateInstallButton();
+appDisplay.addEventListener('change',updateInstallButton);
+window.addEventListener('appinstalled',()=>{
+  installedThisVisit=true;
+  installPrompt=null;
+  updateInstallButton();
+});
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt=event;
+});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install Sobretaula</h2><p>On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.</p>')};
 const db=new Promise((resolve,reject)=>{const r=indexedDB.open('sobretaula',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 let active=null,mode='',key='',wake,objectUrl,sampleTimer,sampleGeneration=0;
@@ -57,8 +73,9 @@ try{if(!window.MediaRecorder||!navigator.mediaDevices)throw Error('This browser 
 const auth=code===401 || /incorrect api key|invalid api key/i.test(m.error_message||'');
 const message=code===402?'Soniox 402 · Your Soniox organization has no available balance. Add funds in Soniox Console, then start listening again.':auth?'Soniox rejected the key at '+endpoints[region]+'. Check that the key was issued in Soniox Console and the region matches its project.':'Soniox '+code+' · '+(m.error_message||'Session rejected.');
 
+if(auth)setVerified(false);
 finish(s,message);
-return}if(m.tokens?.length)s.accepted=true;const interim=[];for(const t of m.tokens||[]){if(t.is_final)consume(s.rows,t,s.split);else interim.push(t)}if(mode==='live'){
+return}if(m.tokens?.length&&!s.accepted){s.accepted=true;setVerified(true)}const interim=[];for(const t of m.tokens||[]){if(t.is_final)consume(s.rows,t,s.split);else interim.push(t)}if(mode==='live'){
   const preview=s.rows.map(row=>({...row}));
   const split={value:s.split.value};
   for(const token of interim)consume(preview,token,split);

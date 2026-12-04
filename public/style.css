@@ -10,3 +10,5 @@
 .reading #captions .original{height:2.6em;overflow:auto;margin:5px 0}
 #stage.reading #transport{margin:0}#pause{min-height:44px;width:100%;max-width:620px}
 #stageLabel{top:8px}
+
+#install[hidden]{display:none}
