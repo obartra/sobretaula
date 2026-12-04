@@ -10,12 +10,7 @@ Open the published GitHub Page and choose **Start practice**. A five-turn conver
 
 ### Listen live
 
-Choose **Live microphone**, select a provider, enter your own key, and choose a translation language. The browser streams directly to Soniox or sends short audio batches to OpenAI for diarized transcription and translation. Choose a caption size you can read from your seat. Scroll earlier turns above the current caption. Pause to save audio and timed captions in this browser’s IndexedDB.
-
-| Provider | How captions arrive | Speaker labels |
-| --- | --- | --- |
-| Soniox | Continuous WebSocket stream | Provider labels for the session |
-| OpenAI | Roughly six-second batches, followed by translation | Up to four in-memory voice references and a neutral unsure state |
+Choose **Live microphone**, enter your Soniox project key, and choose a translation language. The browser streams directly to Soniox for speaker-labeled captions and translation. Choose a caption size you can read from your seat. Scroll earlier turns above the current caption. Pause to save audio and timed captions in this browser’s IndexedDB.
 
 Live mode uses your provider’s metered API. Microphone audio goes to the selected provider. Keys default to memory. **Remember key on this device** uses local storage and **Forget key** clears the selected key. GitHub project Pages under the same owner share an origin, so other scripts hosted on that origin can access remembered keys. Use a dedicated key or keep it in memory. Clearing browser data also clears saved conversations.
 
@@ -31,4 +26,4 @@ Open http://localhost:8080. For a phone on a LAN, serve over HTTPS so the browse
 
 ### Ship a change
 
-Open a pull request against main. **Site checks** validates JavaScript, the installable app assets, and the direct OpenAI adapter with simulated responses. Pushes to main publish only the public directory through GitHub Pages. Production requires Pages set to GitHub Actions. The setup script configures Pages, requires pull requests and passing checks, and enables automatic deletion of merged branches. A solo maintainer can merge their own passing PR.
+Open a pull request against main. **Site checks** validates JavaScript and the installable app assets. Pushes to main publish only the public directory through GitHub Pages. Production requires Pages set to GitHub Actions. The setup script configures Pages, requires pull requests and passing checks, and enables automatic deletion of merged branches. A solo maintainer can merge their own passing PR.
