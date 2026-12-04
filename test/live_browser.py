@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  p.goto('http://localhost:8745')
  p.select_option('#runMode','live')
  def start():
-  p.click('#start')
+  if not p.locator('#providerForm').is_visible():p.click('#start')
   if p.locator('#providerKey').is_visible():
    p.fill('#providerKey','test-only')
    p.click('#providerForm .primary')
@@ -17,13 +17,16 @@ with sync_playwright() as pw:
  start()
  sockets[-1].send('{"error_code":401,"error_message":"Invalid API key"}')
  p.wait_for_function("!document.querySelector('#start').disabled",timeout=12000)
- assert 'Invalid API key' in p.inner_text('#status')
+ assert 'Soniox rejected the key' in p.inner_text('#connectionProblem')
+ assert p.locator('#providerKey').input_value()=='test-only'
+ p.select_option('#region','eu')
  start()
  import json
  def send(rows):
   sockets[-1].send(json.dumps({'tokens':rows}))
   p.wait_for_timeout(100)
  def token(i,final=False):return dict(text='hello'+str(i),speaker=str(i),start_ms=i*100,is_final=final,translation_status='original')
+ assert 'stt-rt.eu.soniox.com' in sockets[-1].url
  send([token(i) for i in [1,2,3,4]])
  send([token(1,True)])
  print('browser errors:',errors,flush=True)
