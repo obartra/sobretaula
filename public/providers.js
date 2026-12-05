@@ -21,10 +21,14 @@ function setupInfo(){
   const practice=runMode.value==='practice';
   $('start').textContent=practice?'▶   Start practice':'▶   Start listening';
   $('status').textContent=practice?'Scripted Catalan / English sample with English replay audio.':'Live transcription, speaker labels, and translation with Soniox.';
-  $('source').disabled=practice;
+  const paired=Object.hasOwn(familyPairs,$('target').value);
+  $('source').value=paired?'auto':localStorage.getItem('source')||'auto';
+  $('source').disabled=practice||paired;
+  if(paired&&!practice)$('status').textContent='Each speaker is automatically translated into the other language in this pair.';
   $('target').disabled=practice;
 }
 runMode.onchange=setupInfo;
+$('target').addEventListener('change',setupInfo);
 const endpoints={us:'stt-rt.soniox.com',eu:'stt-rt.eu.soniox.com',jp:'stt-rt.jp.soniox.com',in:'stt-rt.in.soniox.com'};
 let region=localStorage.getItem('soniox.projectRegion')||'us';
 if(!Object.hasOwn(endpoints,region))region='us';
