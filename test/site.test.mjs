@@ -10,15 +10,10 @@ test('PWA installs under a GitHub project path',async()=>{
  }
  assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
 });
-test('live translation switches direction for both family pairs and preserves one-way mode',async()=>{
+test('one language selection sets the translation target with unrestricted speech detection',async()=>{
  const source=await asset('app.js');
- const config=Function(source.slice(source.indexOf('const familyPairs='),source.indexOf('for(const [value,name]'))+'return captionRequest')();
- for(const lang of ['ca','es']){
-   const request=config('es','en-'+lang);
-   assert.deepEqual(request.translation,{type:'two_way',language_a:'en',language_b:lang});
-   assert.deepEqual(request.language_hints,['en',lang]);
-   assert.equal(request.language_hints_strict,false);
+ const config=Function(source.slice(source.indexOf('function captionRequest'),source.indexOf('for(const [value,name]'))+'return captionRequest')();
+ for(const target of ['en','ca','es']){
+   assert.deepEqual(config(target),{language_hints:['ca','es','en'],language_hints_strict:false,translation:{type:'one_way',target_language:target}});
  }
- assert.deepEqual(config('auto','ca'),{language_hints:['ca','es','en'],language_hints_strict:false,translation:{type:'one_way',target_language:'ca'}});
- assert.deepEqual(config('en','es').language_hints,['en']);
 });
