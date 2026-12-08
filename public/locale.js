@@ -1,4 +1,5 @@
 const messages={
+  "Languages I understand":["Idiomes que entenc","Idiomas que entiendo"],
   "Spoken translations":["Traduccions en veu alta","Traducciones en voz alta"],
   "Off":["Desactivades","Desactivadas"],
   "Soniox voice · metered":["Veu de Soniox · de pagament","Voz de Soniox · de pago"],
@@ -368,7 +369,7 @@ function changeInterfaceLanguage(next){
   document.documentElement.lang=locale;
   document.title='Sobretaula · '+tr('Conversation captions');
   renderStaticLabels();
-  updateConnectionLabel();setupInfo();applySize();historyList();
+  renderUnderstood();updateConnectionLabel();setupInfo();applySize();historyList();
   $('previewlines').innerHTML=previewExample().map(line).join('');
 }
 function renderStaticLabels(){

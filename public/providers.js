@@ -1,3 +1,26 @@
+function understoodLanguages(){
+  return new Set([locale,...(localStorage.getItem('sobretaula.understood')||'').split(',').filter(Boolean)]);
+}
+function renderUnderstood(){
+  const group=$('understood');
+  group.replaceChildren();
+  const understood=understoodLanguages();
+  for(const [code,name] of Object.entries(languageNames)){
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';
+    input.style.width='auto';
+    input.checked=understood.has(code);
+    input.disabled=code===locale;
+    input.onchange=()=>{
+      const saved=new Set((localStorage.getItem('sobretaula.understood')||'').split(',').filter(Boolean));
+      if(input.checked)saved.add(code);else saved.delete(code);
+      localStorage.setItem('sobretaula.understood',[...saved].join(','));
+    };
+    label.append(input,' '+name);
+    group.append(label);
+  }
+}
+renderUnderstood();
 $('voiceMode').value=localStorage.getItem('sobretaula.voice')==='on'?'on':'off';
 $('voiceMode').onchange=()=>localStorage.setItem('sobretaula.voice',$('voiceMode').value);
 const runMode=$('runMode');
