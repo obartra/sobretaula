@@ -109,4 +109,34 @@ return}if(m.tokens?.length&&!s.accepted){s.accepted=true;setVerified(true)}const
 }if(m.finished)ws.close()};ws.onerror=()=>finish(s,tr('Caption service connection failed. Check your network and key.'));ws.onclose=()=>{clearTimeout(deadline);s.socketClosed();if(!s.stopping)finish(s,tr('Connection ended. Any recorded audio is saved below.'))};s.stream.getAudioTracks()[0].onended=()=>finish(s,tr('Microphone disconnected.'))}catch(e){s.socketClosed();finish(s,e.message)}}
 $('pause').onclick=()=>mode==='ready'&&active?(active.socketClosed(),finish(active),leave()):mode==='live'?finish(active):leave();
 $('start').onclick=()=>{if(key)return listen();modal('<h2>Connect live captions</h2><p>Audio streams to Soniox for transcription, speaker detection, and translation. Recordings are saved on this device.</p><form id="connect"><label for="key">Soniox API key</label><input id="key" type="password" required autocomplete="off" placeholder="Enter your key"><small>Your key stays in memory until you close or reload the app.</small><button class="primary">Connect and listen</button></form>');$('connect').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();if(!key)return;$('key').value='';$('dialog').close();listen()}};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const workers=navigator.serviceWorker;
+  let controlled=Boolean(workers.controller), pending=false, reloading=false;
+  function refreshWhenIdle(){
+    if(!pending || reloading || document.hidden || active || (mode && mode!=='ready'))return;
+    if($('dialog').open || $('start').disabled)return;
+    if(key && key!==localStorage.getItem('sobretaula.credential.soniox'))return;
+    reloading=true;
+    location.reload();
+  }
+  workers.addEventListener('controllerchange',()=>{
+    pending=controlled;
+    controlled=true;
+    refreshWhenIdle();
+  });
+  const registration=workers.register('./sw.js',{updateViaCache:'none'}).catch(()=>null);
+  async function checkUpdate(){
+    if(document.hidden)return;
+    refreshWhenIdle();
+    const reg=await registration;
+    if(reg?.active)await reg.update().catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',checkUpdate);
+  window.addEventListener('pageshow',checkUpdate);
+  window.addEventListener('online',checkUpdate);
+  // Recheck after a session is saved, a replay closes, or settings are dismissed.
+  const idleChanges=new MutationObserver(refreshWhenIdle);
+  for(const [id,attribute] of [['start','disabled'],['stage','hidden'],['dialog','open']]){
+    idleChanges.observe($(id),{attributes:true,attributeFilter:[attribute]});
+  }
+}
