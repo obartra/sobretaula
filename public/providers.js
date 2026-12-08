@@ -1,3 +1,5 @@
+$('voiceMode').value=localStorage.getItem('sobretaula.voice')==='on'?'on':'off';
+$('voiceMode').onchange=()=>localStorage.setItem('sobretaula.voice',$('voiceMode').value);
 const runMode=$('runMode');
 const keySlot='sobretaula.credential.soniox';
 localStorage.removeItem('sobretaula.credential.openai');
@@ -19,6 +21,7 @@ updateConnectionLabel();
 let practiceSession=null;
 function setupInfo(){
   const practice=runMode.value==='practice';
+  $('voiceMode').disabled=practice;
   $('start').textContent=practice?tr('▶   Start practice'):tr('▶   Start listening');
   $('status').textContent=practice?tr('Recorded sample with English replay audio.'):tr('Speech is detected automatically.');
 

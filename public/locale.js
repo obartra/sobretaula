@@ -1,4 +1,9 @@
 const messages={
+  "Spoken translations":["Traduccions en veu alta","Traducciones en voz alta"],
+  "Off":["Desactivades","Desactivadas"],
+  "Soniox voice · metered":["Veu de Soniox · de pagament","Voz de Soniox · de pago"],
+  "Use headphones to keep spoken translations out of the microphone.":["Fes servir auriculars perquè el micròfon no capti la traducció.","Usa auriculares para que el micrófono no capte la traducción."],
+  "Voice unavailable · captions continue":["Veu no disponible · els subtítols continuen","Voz no disponible · los subtítulos continúan"],
   "Soniox rejected the key at {host}. Check that the key was issued in Soniox Console and the region matches its project.":["Soniox ha rebutjat la clau a {host}. Comprova que sigui de la consola de Soniox i que la regió coincideixi amb la del projecte.","Soniox ha rechazado la clave en {host}. Comprueba que sea de la consola de Soniox y que la región coincida con la del proyecto."],
   "Conversation studio": [
     "Espai de conversa",
