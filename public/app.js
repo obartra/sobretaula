@@ -6,6 +6,7 @@ const exampleRows=[
  {speaker:'2',original:'Jo sí, gràcies!',translation:'I do, thank you!',start:3400}
 ];
 const sampleTranslations={
+  fr:['Qui veut encore un peu de nougat ?','Moi, merci !','Et toi, Jabari ? Tu en veux ?','Passe-moi le plat, s’il te plaît.','Tiens.'],
   ca:['Qui vol una mica més de torró?','Jo sí, gràcies!','I tu, Jabari? En vols?','Passa’m el plat, si us plau.','Aquí el tens.'],
   es:['¿Quién quiere un poco más de turrón?','¡Yo sí, gracias!','¿Y tú, Jabari? ¿Quieres?','Pásame el plato, por favor.','Aquí lo tienes.']
 };

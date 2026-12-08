@@ -5,7 +5,10 @@ function renderUnderstood(){
   const group=$('understood');
   group.replaceChildren();
   const understood=understoodLanguages();
-  for(const [code,name] of Object.entries(languageNames)){
+  const names=new Intl.DisplayNames([locale],{type:'language'});
+  const extra='af ar az be bg bn bs cs cy da de el et eu fa fi ga gl gu he hi hr hu hy id is it ja ka kk kn ko lt lv mk ml mn mr ms mt nl no pa pl pt ro ru sk sl sq sr sv sw ta te th tr uk ur uz vi zh'.split(' ');
+  const options=[...Object.entries(languageNames),...extra.map(code=>[code,names.of(code)]).sort((a,b)=>a[1].localeCompare(b[1],locale))];
+  for(const [code,name] of options){
     const label=document.createElement('label'),input=document.createElement('input');
     input.type='checkbox';
     input.style.width='auto';
