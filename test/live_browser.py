@@ -42,7 +42,7 @@ with sync_playwright() as pw:
  send([token(1,True)])
  print('browser errors:',errors,flush=True)
  assert not errors
- assert p.locator('#past .turn').count()==0
+ assert p.locator('#captions .turn').count()==1
  p.click('#pause')
  p.wait_for_function("!document.querySelector('#start').disabled",timeout=12000)
  p.click('#list .row >> nth=0')

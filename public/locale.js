@@ -1,4 +1,6 @@
 const messages={
+  "Latest":["Al final","Ir al final","Dernière intervention"],
+  "Follow playback":["Segueix la reproducció","Seguir reproducción","Suivre la lecture"],
   "Languages I understand": [
     "Idiomes que entenc",
     "Idiomas que entiendo",
