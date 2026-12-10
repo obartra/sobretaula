@@ -17,24 +17,31 @@ with sync_playwright() as pw:
     page.wait_for_selector('#readyStart')
     assert page.locator('html').get_attribute('lang') == 'ca'
     assert page.evaluate("document.querySelector('[rel=manifest]').href.endsWith('/amic.webmanifest')")
+    page.evaluate("localStorage.setItem('sobretaula.amic.region','eu')")
+    page.reload()
     page.click('#readyStart')
     page.wait_for_selector('[role=alert]')
     page.click('#pause')
     assert not page.locator('#configure').is_visible()
     for _ in range(5):
-        page.locator('.brand').click()
-    page.fill('#newKey', 'fixture-credential')
-    page.click('#friendSetup button')
+        page.locator('.brand img').click()
+    assert not page.locator('#dialog').inner_text().strip()
+    page.fill('#newKey', 'too short')
+    assert page.locator('#dialog').is_visible()
+    page.fill('#newKey', 'fixture-credential-123456')
+    page.wait_for_selector('#dialog', state='hidden')
+    assert page.evaluate("localStorage.getItem('sobretaula.amic.credential')") == 'fixture-credential-123456'
     page.reload()
     page.click('#pause')
     for _ in range(5):
-        page.locator('.brand').click()
+        page.locator('.brand img').click()
     assert page.input_value('#newKey') == ''
-    page.click('#close')
+    page.keyboard.press('Escape')
     page.click('#friendListen')
     assert not streams and not speech
     page.click('#readyStart')
     page.wait_for_selector('#stage[data-view=live]')
+    assert streams[0].url.startswith('wss://stt-rt.soniox.com/')
     for code, original in [('ca', 'Bon dia.'), ('es', 'Buenos días.'), ('en', 'Good morning.')]:
         streams[0].send(json.dumps({'tokens': [
             dict(text=original, speaker='1', translation_status='original', is_final=True),

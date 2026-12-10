@@ -60,8 +60,7 @@ $('target').onchange=()=>{
   changeInterfaceLanguage($('target').value);
 };
 const endpoints={us:'stt-rt.soniox.com',eu:'stt-rt.eu.soniox.com',jp:'stt-rt.jp.soniox.com',in:'stt-rt.in.soniox.com'};
-const regionSlot=friendMode?'sobretaula.amic.region':'soniox.projectRegion';
-let region=localStorage.getItem(regionSlot)||'us';
+let region=friendMode?'us':localStorage.getItem('soniox.projectRegion')||'us';
 if(!Object.hasOwn(endpoints,region))region='us';
 function settings(startAfter=false,problem=''){
   if(friendMode)return;
@@ -159,20 +158,30 @@ if(friendMode){
     taps.push(now);
     if(taps.length<5)return;
     taps=[];
-    modal('<h2>Prepara el dispositiu</h2><form id="friendSetup"><label for="newKey">Clau nova de Soniox</label><input id="newKey" type="password" required autocomplete="off" spellcheck="false"><label for="projectRegion">Regió del projecte</label><select id="projectRegion"><option value="us">Estats Units</option><option value="eu">Unió Europea</option><option value="jp">Japó</option><option value="in">Índia</option></select><button class="primary">Desa la clau</button></form>');
-    $('projectRegion').value=region;
-    $('friendSetup').onsubmit=event=>{
-      event.preventDefault();
-      const next=$('newKey').value.trim();
-      if(!next)return;
-      region=$('projectRegion').value;
-      localStorage.setItem(regionSlot,region);
+    modal('<form id="friendSetup"><input id="newKey" type="password" aria-label="Clau de Soniox" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></form>');
+    const input=$('newKey');
+    input.focus();
+    function saveKey(){
+      const next=input.value.trim();
+      // Project keys are opaque. Check for a plausible WebSocket credential.
+      if(!/^[A-Za-z0-9._~-]{16,}$/.test(next))return;
       localStorage.setItem(keySlot,next);
       key=next;
       setVerified(false);
+      input.value='';
       $('dialog').close();
       openReadyView();
+    }
+    input.oninput=event=>{
+      // A paste or autofill supplies a complete key. Individual keystrokes
+      // need a completion signal so a valid-looking prefix is never saved.
+      if(event.inputType==='insertFromPaste'||event.inputType==='insertFromDrop'||
+          event.inputType==='insertReplacementText'||event.data?.length>1)saveKey();
     };
+    $('friendSetup').onsubmit=event=>{event.preventDefault();saveKey()};
+  });
+  $('dialog').addEventListener('click',event=>{
+    if(event.target===$('dialog')&&$('friendSetup'))$('dialog').close();
   });
   $('dialog').addEventListener('close',()=>$('dialogbody').replaceChildren());
 }
