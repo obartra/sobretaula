@@ -454,7 +454,7 @@ const messages={
 };
 const languageNames={en:'English',ca:'Català',es:'Español',fr:'Français'};
 const savedLanguage=localStorage.getItem('target')?.replace(/^en-(ca|es)$/,'$1');
-let locale=[savedLanguage,...navigator.languages.map(code=>code.split('-')[0])].find(code=>Object.hasOwn(languageNames,code))||'en';
+let locale=friendMode?'ca':[savedLanguage,...navigator.languages.map(code=>code.split('-')[0])].find(code=>Object.hasOwn(languageNames,code))||'en';
 function tr(english){
   const pair=messages[english.trim().replace(/\s+/g,' ')];
   return pair && locale!=='en'?pair[{ca:0,es:1,fr:2}[locale]]:english;

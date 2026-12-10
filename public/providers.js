@@ -1,4 +1,5 @@
 function understoodLanguages(){
+  if(friendMode)return new Set(['ca','es']);
   return new Set([locale,...(localStorage.getItem('sobretaula.understood')||'').split(',').filter(Boolean)]);
 }
 function renderUnderstood(){
@@ -24,16 +25,16 @@ function renderUnderstood(){
   }
 }
 renderUnderstood();
-$('voiceMode').value=localStorage.getItem('sobretaula.voice')==='on'?'on':'off';
+$('voiceMode').value=friendMode||localStorage.getItem('sobretaula.voice')==='on'?'on':'off';
 $('voiceMode').onchange=()=>localStorage.setItem('sobretaula.voice',$('voiceMode').value);
 const runMode=$('runMode');
-const keySlot='sobretaula.credential.soniox';
+const keySlot=friendMode?'sobretaula.amic.credential':'sobretaula.credential.soniox';
 localStorage.removeItem('sobretaula.credential.openai');
 localStorage.removeItem('captionProvider');
 key=localStorage.getItem(keySlot)||'';
-const verifiedSlot='sobretaula.soniox.verified';
+const verifiedSlot=friendMode?'sobretaula.amic.verified':'sobretaula.soniox.verified';
 let verified=Boolean(key)&&localStorage.getItem(verifiedSlot)==='yes';
-if(key)runMode.value='live';
+if(friendMode||key)runMode.value='live';
 function updateConnectionLabel(){
   $('configure').textContent=verified?tr('Connected to Soniox · Settings'):key?tr('Soniox key configured · Settings'):tr('Connect Soniox');
 }
@@ -59,9 +60,11 @@ $('target').onchange=()=>{
   changeInterfaceLanguage($('target').value);
 };
 const endpoints={us:'stt-rt.soniox.com',eu:'stt-rt.eu.soniox.com',jp:'stt-rt.jp.soniox.com',in:'stt-rt.in.soniox.com'};
-let region=localStorage.getItem('soniox.projectRegion')||'us';
+const regionSlot=friendMode?'sobretaula.amic.region':'soniox.projectRegion';
+let region=localStorage.getItem(regionSlot)||'us';
 if(!Object.hasOwn(endpoints,region))region='us';
 function settings(startAfter=false,problem=''){
+  if(friendMode)return;
   modal('<h2>Soniox settings</h2><p id="connectionProblem" role="alert"></p><form id="providerForm"><label for="providerKey">Soniox project API key</label><input id="providerKey" type="password" autocomplete="off"><small>Get your key from the <a href="https://console.soniox.com" target="_blank" rel="noopener">Soniox Console</a>. TranscribeNext integration keys belong to a separate service.</small><label for="region">Soniox project region</label><select id="region"><option value="us">United States (default)</option><option value="eu">European Union</option><option value="jp">Japan</option><option value="in">India</option></select><label><input id="remember" type="checkbox" style="width:auto"> Remember key on this device</label><small>Saved keys can be read by scripts on this origin.</small><button type="button" id="forget">Forget key</button><button class="primary">'+(startAfter?tr('Start metered session'):tr('Save settings'))+'</button></form>');
   const input=$('providerKey'), remember=$('remember');
   $('connectionProblem').textContent=problem;
@@ -92,7 +95,11 @@ function settings(startAfter=false,problem=''){
   };
 }
 $('configure').onclick=()=>settings();
-function beginLive(){return key?listen():settings(true)}
+function beginLive(){
+  if(key)return listen();
+  if(friendMode)return showSessionError('Aquest dispositiu encara no està preparat. Demana ajuda a qui te l’ha configurat.');
+  settings(true);
+}
 const rehearsal=[...exampleRows,
   {speaker:'1',original:'I tu, Jabari? En vols?',translation:'And you, Jabari? Would you like some?',start:7000},
   {speaker:'?',original:'Pásame el plato, por favor.',translation:'Pass me the plate, please.',start:10800},
@@ -127,6 +134,11 @@ setupInfo();
 function openReadyView(){
   stage('ready');
   $('stageLabel').textContent=verified?tr('Connected to Soniox'):tr('Soniox key configured');
+  if(friendMode){
+    $('stageLabel').textContent='';
+    $('pause').textContent='Historial';
+    $('readyPanel').querySelector('p').textContent='Traducció al català amb veu. El micròfon està apagat.';
+  }
   $('captions').textContent='';
 }
 $('readyStart').onclick=async()=>{
@@ -135,4 +147,33 @@ $('readyStart').onclick=async()=>{
   $('readyStart').textContent=tr('Connecting…');
   try{await beginLive()}finally{$('readyStart').disabled=false;$('readyStart').textContent=tr('Start listening')}
 };
-if(key)openReadyView();
+if(friendMode){
+  document.querySelector('main > h1').textContent='Converses';
+  $('friendListen').hidden=false;
+  $('friendListen').onclick=openReadyView;
+  const brand=document.querySelector('.brand');
+  let taps=[];
+  brand.addEventListener('click',()=>{
+    const now=performance.now();
+    taps=taps.filter(time=>now-time<3000);
+    taps.push(now);
+    if(taps.length<5)return;
+    taps=[];
+    modal('<h2>Prepara el dispositiu</h2><form id="friendSetup"><label for="newKey">Clau nova de Soniox</label><input id="newKey" type="password" required autocomplete="off" spellcheck="false"><label for="projectRegion">Regió del projecte</label><select id="projectRegion"><option value="us">Estats Units</option><option value="eu">Unió Europea</option><option value="jp">Japó</option><option value="in">Índia</option></select><button class="primary">Desa la clau</button></form>');
+    $('projectRegion').value=region;
+    $('friendSetup').onsubmit=event=>{
+      event.preventDefault();
+      const next=$('newKey').value.trim();
+      if(!next)return;
+      region=$('projectRegion').value;
+      localStorage.setItem(regionSlot,region);
+      localStorage.setItem(keySlot,next);
+      key=next;
+      setVerified(false);
+      $('dialog').close();
+      openReadyView();
+    };
+  });
+  $('dialog').addEventListener('close',()=>$('dialogbody').replaceChildren());
+}
+if(friendMode||key)openReadyView();
