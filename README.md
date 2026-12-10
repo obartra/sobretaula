@@ -30,6 +30,6 @@ Open a pull request against main. **Site checks** validates JavaScript and the i
 
 ### Catalan listening link
 
-Open [Sobretaula per escoltar](https://obartra.github.io/sobretaula/amic/) on the listener’s phone. For a Home Screen install, install from this link and open the installed app before provisioning it. Tap **Historial**, then tap the **Sobretaula** wordmark five times within three seconds. Enter a Soniox project key, choose its region and save. This form can replace a key but always opens empty. The browser stores the key on this origin, so the gesture is a convenience for a trusted device.
+Open [Sobretaula per escoltar](https://obartra.github.io/sobretaula/amic/) on the listener’s phone. For a Home Screen install, install from this link and open the installed app before provisioning it. Tap **Historial**, then tap the **Sobretaula** wordmark five times within three seconds. Paste a US-region Soniox project key into the blank field. A plausible key saves automatically. For manual typing, press Done or Enter when finished. This form can replace a key but always opens empty. The browser stores the key on this origin, so the gesture is a convenience for a trusted device.
 
 **Comença a escoltar** starts a metered live session. Catalan and Spanish speech receive original captions only. Other detected languages receive Catalan captions and spoken translations. Pause to review saved conversations. This link keeps its key and history separate from the standard interface.

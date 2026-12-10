@@ -31,3 +31,7 @@
 
 .amic .grid,.amic main > .intro,.amic main > h1{display:none}
 .amic .brand{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+
+#dialog:has(#friendSetup){padding:0;border:0;background:transparent}
+#dialog:has(#friendSetup) #close{display:none}
+#friendSetup input{margin:0;font-size:18px}
