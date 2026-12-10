@@ -41,7 +41,7 @@ let installPrompt;
 const appDisplay=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
 let installedThisVisit=false;
 function updateInstallButton(){
-  $('install').hidden=installedThisVisit||appDisplay.matches||navigator.standalone===true;
+  $('install').hidden=friendMode||installedThisVisit||appDisplay.matches||navigator.standalone===true;
 }
 updateInstallButton();
 appDisplay.addEventListener('change',updateInstallButton);

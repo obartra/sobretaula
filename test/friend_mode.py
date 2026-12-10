@@ -22,6 +22,7 @@ with sync_playwright() as pw:
     page.click('#readyStart')
     page.wait_for_selector('[role=alert]')
     page.click('#pause')
+    assert page.locator("#install").is_hidden()
     assert not page.locator('#configure').is_visible()
     for _ in range(5):
         page.locator('.brand img').click()
