@@ -17,3 +17,10 @@ test('one language selection sets the translation target with unrestricted speec
    assert.deepEqual(config(target),{language_hints:['ca','es','en'],language_hints_strict:false,translation:{type:'one_way',target_language:target}});
  }
 });
+test('the transcription entry uses the shared page with its own base and preset',async()=>{
+ const page=await asset('index.html');
+ const listener=await asset('transcripcio/index.html');
+ assert.equal(listener,page.replace('<html lang="en"><head>','<html lang="ca" data-transcripcio><head><base href="../">'));
+ const manifest=JSON.parse(await asset('transcripcio/manifest.webmanifest'));
+ for(const name of ['start_url','scope','id'])assert.equal(manifest[name],'./');
+});

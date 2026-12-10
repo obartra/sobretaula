@@ -1,23 +1,23 @@
 {
   "name": "Sobretaula · Converses",
   "short_name": "Sobretaula",
-  "start_url": "./?mode=amic",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f8f7fb",
   "theme_color": "#f8f7fb",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "../icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "../icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
   "scope": "./",
-  "id": "./?mode=amic",
+  "id": "./",
   "lang": "ca"
 }

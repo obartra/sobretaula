@@ -1,5 +1,5 @@
-const cache='sobretaula:'+self.registration.scope+':v17';
-const shell=['./','./index.html','./?mode=amic','./amic/','./amic.webmanifest','./style.css','./locale.js','./voice.js','./app.js','./providers.js','./reading.js','./practice.mp3','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const cache='sobretaula:'+self.registration.scope+':v18';
+const shell=['./','./index.html','./transcripcio/','./transcripcio/manifest.webmanifest','./style.css','./locale.js','./voice.js','./app.js','./providers.js','./reading.js','./practice.mp3','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cache).then(store=>store.addAll(shell.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope))return;
