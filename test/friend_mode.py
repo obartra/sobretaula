@@ -13,10 +13,11 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route_web_socket('**/transcribe-websocket', lambda socket: streams.append(socket))
     page.route_web_socket('**/tts-websocket', lambda socket: socket.on_message(lambda raw: speech.append(json.loads(raw))))
-    page.goto(url + '/amic/')
+    page.goto(url + '/transcripcio/')
     page.wait_for_selector('#readyStart')
+    assert page.url == url + '/transcripcio/'
     assert page.locator('html').get_attribute('lang') == 'ca'
-    assert page.evaluate("document.querySelector('[rel=manifest]').href.endsWith('/amic.webmanifest')")
+    assert page.evaluate("document.querySelector('[rel=manifest]').href.endsWith('/transcripcio/manifest.webmanifest')")
     page.evaluate("localStorage.setItem('sobretaula.amic.region','eu')")
     page.reload()
     page.click('#readyStart')

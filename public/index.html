@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f7fb"><meta name="apple-mobile-web-app-capable" content="yes"><script>
-const friendMode=new URLSearchParams(location.search).get('mode')==='amic';
+const friendMode=document.documentElement.hasAttribute('data-transcripcio');
 if(friendMode)document.documentElement.classList.add('amic');
 const manifest=document.createElement('link');
 manifest.rel='manifest';
-manifest.href=friendMode?'./amic.webmanifest':'./manifest.webmanifest';
+manifest.href=friendMode?'./transcripcio/manifest.webmanifest':'./manifest.webmanifest';
 document.head.append(manifest);
 </script><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>Sobretaula · Conversation captions</title></head><body>
 <header><div class="bar"><b class="brand"><img src="./icon-192.png" width="38" height="38" style="border-radius:11px" alt="">Sobretaula</b><button class="install" id="install" hidden>⇩ &nbsp; Install app</button></div></header>
