@@ -23,7 +23,7 @@ function line(r){
   return '<div class="turn" style="--c:'+color+'"><div class="who">'+tag+'</div><div class="original">'+safe(r.original)+'</div><div class="translated">'+safe(r.translation)+'</div></div>';
 }
 const size=$('textSize');
-size.value=['26','32','38','44'].includes(localStorage.getItem('captionSize'))?localStorage.getItem('captionSize'):'32';
+size.value=!friendMode&&['26','32','38','44'].includes(localStorage.getItem('captionSize'))?localStorage.getItem('captionSize'):'32';
 function applySize(){document.documentElement.style.setProperty('--caption-size',size.value+'px');$('sizeSample').innerHTML=line(previewExample()[1])}
 size.onchange=()=>{localStorage.setItem('captionSize',size.value);applySize()};applySize();
 $('previewlines').innerHTML=previewExample().map(line).join('');
@@ -55,7 +55,7 @@ window.addEventListener('beforeinstallprompt',event=>{
   installPrompt=event;
 });
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else modal('<h2>Install Sobretaula</h2><p>On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.</p>')};
-const db=new Promise((resolve,reject)=>{const r=indexedDB.open('sobretaula',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+const db=new Promise((resolve,reject)=>{const r=indexedDB.open(friendMode?'sobretaula.amic':'sobretaula',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 let active=null,mode='',key='',wake,objectUrl,sampleTimer,sampleGeneration=0;
 function stage(kind){$('stage').dataset.view=kind;$('readyPanel').hidden=kind!=='ready';resetReading(kind);$('stageLabel').textContent=kind==='replay'?tr('Replay'):'';mode=kind;$('stage').hidden=false;$('pause').textContent=kind==='live'?tr('Ⅱ   Pause'):tr('← Back');$('captions').textContent=tr('Listening…');if(kind==='live')navigator.wakeLock?.request('screen').then(l=>{if(mode==='live')wake=l;else l.release()}).catch(()=>{})}
 function leave(){$('audio').ontimeupdate=null;$('audio').onseeked=null;mode='';sampleGeneration++;clearTimeout(sampleTimer);window.speechSynthesis?.cancel();$('audio').pause();$('audio').removeAttribute('src');$('audio').load();$('audio').hidden=true;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;$('stage').hidden=true;wake?.release();wake=null}
@@ -91,7 +91,7 @@ function replay(s){
   audio.play().catch(()=>{});
 }
 function row(title,detail,click){const b=document.createElement('button');b.className='row';b.innerHTML='<span class="art">≋</span><span class="rowText">'+safe(title)+'<span class="detail">'+safe(detail)+'</span></span><span class="play">▶</span>';b.onclick=click;$('list').append(b)}
-async function historyList(){let items=[];try{const base=await db;items=await new Promise((ok,no)=>{const r=base.transaction('sessions').objectStore('sessions').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch{$('status').textContent=tr('Device history is unavailable.')}$('list').replaceChildren();for(const s of items.reverse())row(s.rows[0]?.translation?.trim()||tr('Conversation'),(s.practice?tr('Practice')+' · ':'')+(s.provider?s.provider+' · ':'')+new Date(s.id).toLocaleString(locale)+' · '+(familyPairs[s.target]||new Intl.DisplayNames([locale],{type:'language'}).of(s.target))+' · '+Math.ceil(s.duration/1000)+' sec',()=>replay(s));row(tr('Christmas at the table'),tr('Sample conversation'),sample)}
+async function historyList(){let items=[];try{const base=await db;items=await new Promise((ok,no)=>{const r=base.transaction('sessions').objectStore('sessions').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch{$('status').textContent=tr('Device history is unavailable.')}$('list').replaceChildren();for(const s of items.reverse())row(s.rows[0]?.translation?.trim()||s.rows[0]?.original?.trim()||tr('Conversation'),(s.practice?tr('Practice')+' · ':'')+(s.provider?s.provider+' · ':'')+new Date(s.id).toLocaleString(locale)+' · '+(familyPairs[s.target]||new Intl.DisplayNames([locale],{type:'language'}).of(s.target))+' · '+Math.ceil(s.duration/1000)+' sec',()=>replay(s));if(friendMode){if(!items.length)$('list').textContent=tr('Device history is unavailable.')===$('status').textContent?$('status').textContent:'Encara no hi ha converses.';return}row(tr('Christmas at the table'),tr('Sample conversation'),sample)}
 historyList();
 function consume(rows,t,split,preview=false){if(t.text==='<end>'||t.text==='<fin>'){split.value=true;return}if(!t.text)return;const sp=t.speaker||'?';let r=rows.at(-1);if(t.translation_status==='translation'){r=rows.findLast(x=>x.speaker===sp)||r;if(r){if(preview){const i=rows.lastIndexOf(r);r=rows[i]={...r}}r.translation+=t.text};return}if(!r||r.speaker!==sp||split.value||((t.start_ms??0)-r.start>8500&&/[.!?]\s*$/.test(r.original))){r={speaker:sp,original:'',translation:'',start:t.start_ms??0};rows.push(r)}else if(preview){r=rows[rows.length-1]={...r}}split.value=false;r.original+=t.text;}
 async function save(s){if(!s.chunks.length)return;const blob=new Blob(s.chunks,{type:s.rec.mimeType});if(!blob.size)return;const data={id:s.id,target:s.target,rows:s.rows,blob,duration:s.duration,provider:s.provider||'Soniox',practice:!!s.practice};try{const base=await db;await new Promise((ok,no)=>{const tx=base.transaction('sessions','readwrite');tx.objectStore('sessions').put(data);tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});await historyList()}catch{$('status').textContent=tr('Recording could not be saved to this device.');row(tr('Unsaved recording'),tr('Replay before leaving this page'),()=>replay(data))}}
@@ -142,7 +142,7 @@ if('serviceWorker' in navigator){
   function refreshWhenIdle(){
     if(!pending || reloading || document.hidden || active || (mode && mode!=='ready'))return;
     if($('dialog').open || $('start').disabled)return;
-    if(key && key!==localStorage.getItem('sobretaula.credential.soniox'))return;
+    if(key && key!==localStorage.getItem(keySlot))return;
     reloading=true;
     location.reload();
   }

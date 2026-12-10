@@ -27,3 +27,9 @@ Open http://localhost:8080. For a phone on a LAN, serve over HTTPS so the browse
 ### Ship a change
 
 Open a pull request against main. **Site checks** validates JavaScript and the installable app assets. Pushes to main publish only the public directory through GitHub Pages. Production requires Pages set to GitHub Actions. The setup script configures Pages, requires pull requests and passing checks, and enables automatic deletion of merged branches. A solo maintainer can merge their own passing PR.
+
+### Catalan listening link
+
+Open [Sobretaula per escoltar](https://obartra.github.io/sobretaula/amic/) on the listener’s phone. For a Home Screen install, install from this link and open the installed app before provisioning it. Tap **Historial**, then tap the **Sobretaula** wordmark five times within three seconds. Enter a Soniox project key, choose its region and save. This form can replace a key but always opens empty. The browser stores the key on this origin, so the gesture is a convenience for a trusted device.
+
+**Comença a escoltar** starts a metered live session. Catalan and Spanish speech receive original captions only. Other detected languages receive Catalan captions and spoken translations. Pause to review saved conversations. This link keeps its key and history separate from the standard interface.
